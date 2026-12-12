@@ -1,7 +1,7 @@
 [
   {
     "property": "mod.compactbysite.hosts",
-    "label": "Sites that enable compact mode (comma-separated hostnames, subdomains match too)",
+    "label": "Sites/pages that enable compact mode, comma-separated. Examples: github.com, admin.shopify.com/store/*/apps/cowlendar",
     "type": "string",
     "defaultValue": "admin.shopify.com"
   },

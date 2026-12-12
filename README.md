@@ -9,7 +9,7 @@ Switches Zen's compact mode (hidden sidebar) on or off depending on the site in 
 
 ## Settings (Sine mod settings)
 
-- **Sites**: comma-separated hostnames, e.g. `admin.shopify.com, github.com`. Subdomains match.
+- **Sites/pages**: comma-separated entries. Use a hostname for a whole site (`github.com`, subdomains match) or `host/path` for part of a site. `*` matches one path segment, e.g. `admin.shopify.com/store/*/apps/cowlendar`.
 - **Invert**: compact everywhere except the listed sites.
 
 ## Requirements

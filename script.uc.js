@@ -26,20 +26,33 @@
       .filter(Boolean);
   }
 
-  function hostMatches(host, entry) {
-    return host === entry || host.endsWith("." + entry);
+  // An entry is "host" or "host/path". The host matches itself and subdomains.
+  // The path is a prefix; "*" matches any single path segment.
+  function entryMatches(host, path, entry) {
+    const slash = entry.indexOf("/");
+    const entryHost = (slash === -1 ? entry : entry.slice(0, slash)).trim();
+    const entryPath = slash === -1 ? "" : entry.slice(slash);
+    if (!(host === entryHost || host.endsWith("." + entryHost))) return false;
+    if (!entryPath || entryPath === "/") return true;
+    const pattern = entryPath
+      .replace(/\/+$/, "")
+      .split("*")
+      .map(part => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+      .join("[^/]+");
+    return new RegExp("^" + pattern + "(/|$)", "i").test(path);
   }
 
   // Returns true (compact), false (normal sidebar) or null (not a web page: leave alone).
   function wantCompact(uri) {
     if (!uri || !/^https?$/.test(uri.scheme)) return null;
-    let host;
+    let host, path;
     try {
       host = uri.host.toLowerCase();
+      path = uri.filePath || "/";
     } catch (e) {
       return null;
     }
-    const listed = getHosts().some(entry => hostMatches(host, entry));
+    const listed = getHosts().some(entry => entryMatches(host, path, entry));
     return Services.prefs.getBoolPref(PREF_INVERT, false) ? !listed : listed;
   }
 
@@ -84,7 +97,6 @@
     QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
     onLocationChange(webProgress, request, location, flags) {
       if (!webProgress.isTopLevel) return;
-      if (flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SAME_DOCUMENT) return;
       apply(location);
     },
   };
